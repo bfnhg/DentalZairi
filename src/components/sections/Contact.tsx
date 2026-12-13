@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { MapPin, Phone, Mail, MessageCircle } from 'lucide-react';
+import { MapPin, Phone, Mail, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { FaWhatsapp } from "react-icons/fa";
 
@@ -251,13 +251,21 @@ export function Contact() {
                   type="submit"
                   disabled={isSubmitting}
                   aria-busy={isSubmitting}
-                  className="w-full px-8 py-4 bg-[#0F4C5C] hover:bg-[#0B3C49] text-white font-semibold rounded-xl shadow-[0_0_20px_rgba(15,76,92,0.5)] hover:shadow-[0_0_30px_rgba(15,76,92,0.8)] transition-all duration-300"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
+                  className="w-full px-8 py-4 bg-[#0F4C5C] hover:bg-[#0B3C49] disabled:opacity-80 disabled:cursor-wait text-white font-semibold rounded-xl shadow-[0_0_20px_rgba(15,76,92,0.5)] hover:shadow-[0_0_30px_rgba(15,76,92,0.8)] transition-all duration-300"
+                  whileHover={isSubmitting ? undefined : { scale: 1.02 }}
+                  whileTap={isSubmitting ? undefined : { scale: 0.98 }}
                 >
-                  {isSubmitting ? 'Envoi...' : t('contact_send')}
+                  <span className="inline-flex items-center justify-center gap-2">
+                    {isSubmitting && <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />}
+                    {isSubmitting ? 'Envoi de votre demande...' : t('contact_send')}
+                  </span>
                 </motion.button>
 
+                {isSubmitting && (
+                  <p role="status" aria-live="polite" className="text-center text-gray-300">
+                    Veuillez patienter, votre demande est en cours d&apos;envoi.
+                  </p>
+                )}
                 {submitStatus === 'success' && (
                   <p role="status" className="text-center text-green-400">
                     Votre demande a été envoyée avec succès.
