@@ -3,7 +3,11 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { MapPin, Phone, Mail, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { FaWhatsapp } from "react-icons/fa";
+import emailjs from '@emailjs/browser';
 
+const emailJsServiceId = 'service_vunb362';
+const emailJsTemplateId = 'template_sitk3s9';
+const emailJsPublicKey = 'ncJGb56mg0WNgYkpg';
 
 export function Contact() {
   const { t } = useLanguage();
@@ -28,39 +32,23 @@ export function Contact() {
     setIsSubmitting(true);
     setSubmitStatus('idle');
 
-    const payload = {
+    const templateParams = {
       name: formData.name,
       email: formData.email.trim(),
       phone: formData.phone,
       message: formData.message,
-      _replyto: formData.email.trim(),
-      _subject: `Nouvelle demande de rendez-vous - ${formData.name}`,
-      _template: 'table',
+      reply_to: formData.email.trim(),
+      from_name: formData.name,
     };
 
     try {
-      const response = await fetch('https://formsubmit.co/ajax/dentalzairi@gmail.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(payload),
+      await emailjs.send(emailJsServiceId, emailJsTemplateId, templateParams, {
+        publicKey: emailJsPublicKey,
       });
-
-      if (!response.ok) {
-        throw new Error(`FormSubmit returned ${response.status}`);
-      }
-
-      const result: { success?: boolean | string } = await response.json();
-      if (result.success === false || result.success === 'false') {
-        throw new Error('FormSubmit did not accept the contact form');
-      }
-
       setSubmitStatus('success');
       setFormData({ name: '', email: '', phone: '', message: '' });
     } catch (error) {
-      console.error('Unable to submit the contact form:', error);
+      console.error('Unable to send the contact form with EmailJS:', error);
       setSubmitStatus('error');
     } finally {
       setIsSubmitting(false);
@@ -277,7 +265,7 @@ export function Contact() {
                 )}
                 {submitStatus === 'error' && (
                   <p role="alert" className="text-center text-red-400">
-                    Adresse email invalide ou erreur d&apos;envoi. Veuillez réessayer.
+                    L&apos;envoi a échoué. Vérifiez votre adresse email et réessayez.
                   </p>
                 )}
               </div>
