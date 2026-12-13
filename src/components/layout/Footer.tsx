@@ -82,7 +82,7 @@ export function Footer() {
               <li>Marrakech, Morocco</li> 
               <li>WTSP: 06 88 17 55 31</li>
               <li>FIX: 05 24 34 33 64</li>
-              <li>Email: Zairi@dentalzairi.com</li>
+              <li>Email: dentalzairi@gmail.com</li>
             </ul>
           </motion.div>
         </div>

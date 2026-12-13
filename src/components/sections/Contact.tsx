@@ -16,8 +16,11 @@ export function Contact() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const whatsappMessage = `Nom: ${formData.name}%0AEmail: ${formData.email}%0ATéléphone: ${formData.phone}%0AMessage: ${formData.message}`;
-    window.open(`https://wa.me/212688175531?text=${whatsappMessage}`, '_blank');
+    const subject = encodeURIComponent(`Nouvelle demande de rendez-vous - ${formData.name}`);
+    const body = encodeURIComponent(
+      `Nom: ${formData.name}\nEmail: ${formData.email}\nTéléphone: ${formData.phone}\n\nMessage:\n${formData.message}`
+    );
+    window.location.href = `mailto:dentalzairi@gmail.com?subject=${subject}&body=${body}`;
   };
 
   return (
@@ -85,7 +88,7 @@ export function Contact() {
                 </motion.a>
 
                 <motion.a
-                  href="mailto:Zairi@dentalzairi.com"
+                  href="mailto:dentalzairi@gmail.com"
                   className="flex items-start space-x-4 group cursor-pointer"
                   whileHover={{ x: 10 }}
                 >
@@ -94,7 +97,7 @@ export function Contact() {
                   </div>
                   <div>
                     <h4 className="text-white font-semibold mb-1">Email</h4>
-                    <p className="text-gray-400">Zairi@dentalzairi.com</p>
+                    <p className="text-gray-400">dentalzairi@gmail.com</p>
                   </div>
                 </motion.a>
               </div>
