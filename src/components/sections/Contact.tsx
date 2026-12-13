@@ -36,7 +36,6 @@ export function Contact() {
       _replyto: formData.email.trim(),
       _subject: `Nouvelle demande de rendez-vous - ${formData.name}`,
       _template: 'table',
-      _captcha: 'false',
     };
 
     try {
