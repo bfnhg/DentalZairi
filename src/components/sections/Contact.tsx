@@ -13,6 +13,7 @@ export function Contact() {
   const { t } = useLanguage();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [submitError, setSubmitError] = useState('');
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -31,14 +32,18 @@ export function Contact() {
 
     setIsSubmitting(true);
     setSubmitStatus('idle');
+    setSubmitError('');
 
     const templateParams = {
+      to_email: 'dentalzairi@gmail.com',
       name: formData.name,
       email: formData.email.trim(),
+      user_email: formData.email.trim(),
       phone: formData.phone,
       message: formData.message,
       reply_to: formData.email.trim(),
       from_name: formData.name,
+      user_name: formData.name,
     };
 
     try {
@@ -49,6 +54,12 @@ export function Contact() {
       setFormData({ name: '', email: '', phone: '', message: '' });
     } catch (error) {
       console.error('Unable to send the contact form with EmailJS:', error);
+      const errorText = error instanceof Error
+        ? error.message
+        : typeof error === 'object' && error !== null && 'text' in error && typeof error.text === 'string'
+          ? error.text
+          : '';
+      setSubmitError(errorText);
       setSubmitStatus('error');
     } finally {
       setIsSubmitting(false);
@@ -265,7 +276,7 @@ export function Contact() {
                 )}
                 {submitStatus === 'error' && (
                   <p role="alert" className="text-center text-red-400">
-                    L&apos;envoi a échoué. Vérifiez votre adresse email et réessayez.
+                    L&apos;envoi a échoué. {submitError || 'Veuillez réessayer ou nous contacter par téléphone.'}
                   </p>
                 )}
               </div>
