@@ -1,19 +1,11 @@
 import { motion } from 'framer-motion';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { MapPin, Phone, Mail, Loader2 } from 'lucide-react';
+import { MapPin, Phone, Mail } from 'lucide-react';
 import { useState } from 'react';
 import { FaWhatsapp } from "react-icons/fa";
-import emailjs from '@emailjs/browser';
-
-const emailJsServiceId = 'service_vunb362';
-const emailJsTemplateId = 'template_sitk3s9';
-const emailJsPublicKey = 'ncJGb56mg0WNgYkpg';
 
 export function Contact() {
   const { t } = useLanguage();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
-  const [submitError, setSubmitError] = useState('');
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -21,49 +13,16 @@ export function Contact() {
     message: '',
   });
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    if (!emailPattern.test(formData.email.trim())) {
-      setSubmitStatus('error');
-      return;
-    }
-
-    setIsSubmitting(true);
-    setSubmitStatus('idle');
-    setSubmitError('');
-
-    const templateParams = {
-      to_email: 'dentalzairi@gmail.com',
-      name: formData.name,
-      email: formData.email.trim(),
-      user_email: formData.email.trim(),
-      phone: formData.phone,
-      message: formData.message,
-      reply_to: formData.email.trim(),
-      from_name: formData.name,
-      user_name: formData.name,
-    };
-
-    try {
-      await emailjs.send(emailJsServiceId, emailJsTemplateId, templateParams, {
-        publicKey: emailJsPublicKey,
-      });
-      setSubmitStatus('success');
-      setFormData({ name: '', email: '', phone: '', message: '' });
-    } catch (error) {
-      console.error('Unable to send the contact form with EmailJS:', error);
-      const errorText = error instanceof Error
-        ? error.message
-        : typeof error === 'object' && error !== null && 'text' in error && typeof error.text === 'string'
-          ? error.text
-          : '';
-      setSubmitError(errorText);
-      setSubmitStatus('error');
-    } finally {
-      setIsSubmitting(false);
-    }
+    const whatsappMessage = [
+      `Nom: ${formData.name}`,
+      `Email: ${formData.email}`,
+      `Téléphone: ${formData.phone}`,
+      `Message: ${formData.message}`,
+    ].join('\n');
+    const whatsappUrl = `https://wa.me/212688175531?text=${encodeURIComponent(whatsappMessage)}`;
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -216,8 +175,6 @@ export function Contact() {
                   <input
                     type="email"
                     required
-                    autoComplete="email"
-                    pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     className="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border border-[#0F4C5C]/30 text-white focus:border-[#0F4C5C] focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]/50 transition-all duration-300"
@@ -252,33 +209,13 @@ export function Contact() {
 
                 <motion.button
                   type="submit"
-                  disabled={isSubmitting}
-                  aria-busy={isSubmitting}
-                  className="w-full px-8 py-4 bg-[#0F4C5C] hover:bg-[#0B3C49] disabled:opacity-80 disabled:cursor-wait text-white font-semibold rounded-xl shadow-[0_0_20px_rgba(15,76,92,0.5)] hover:shadow-[0_0_30px_rgba(15,76,92,0.8)] transition-all duration-300"
-                  whileHover={isSubmitting ? undefined : { scale: 1.02 }}
-                  whileTap={isSubmitting ? undefined : { scale: 0.98 }}
+                  className="w-full px-8 py-4 bg-[#0F4C5C] hover:bg-[#0B3C49] text-white font-semibold rounded-xl shadow-[0_0_20px_rgba(15,76,92,0.5)] hover:shadow-[0_0_30px_rgba(15,76,92,0.8)] transition-all duration-300"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                 >
-                  <span className="inline-flex items-center justify-center gap-2">
-                    {isSubmitting && <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />}
-                    {isSubmitting ? 'Envoi de votre demande...' : t('contact_send')}
-                  </span>
+                  {t('contact_send')}
                 </motion.button>
 
-                {isSubmitting && (
-                  <p role="status" aria-live="polite" className="text-center text-gray-300">
-                    Veuillez patienter, votre demande est en cours d&apos;envoi.
-                  </p>
-                )}
-                {submitStatus === 'success' && (
-                  <p role="status" className="text-center text-green-400">
-                    Votre demande a été envoyée avec succès.
-                  </p>
-                )}
-                {submitStatus === 'error' && (
-                  <p role="alert" className="text-center text-red-400">
-                    L&apos;envoi a échoué. {submitError || 'Veuillez réessayer ou nous contacter par téléphone.'}
-                  </p>
-                )}
               </div>
             </form>
           </motion.div>
