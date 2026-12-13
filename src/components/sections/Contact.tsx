@@ -28,7 +28,7 @@ export function Contact() {
     setIsSubmitting(true);
     setSubmitStatus('idle');
 
-    const payload = new URLSearchParams({
+    const payload = {
       name: formData.name,
       email: formData.email.trim(),
       phone: formData.phone,
@@ -37,20 +37,25 @@ export function Contact() {
       _subject: `Nouvelle demande de rendez-vous - ${formData.name}`,
       _template: 'table',
       _captcha: 'false',
-    });
+    };
 
     try {
       const response = await fetch('https://formsubmit.co/ajax/dentalzairi@gmail.com', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
+          'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: payload,
+        body: JSON.stringify(payload),
       });
 
       if (!response.ok) {
         throw new Error(`FormSubmit returned ${response.status}`);
+      }
+
+      const result: { success?: boolean | string } = await response.json();
+      if (result.success === false || result.success === 'false') {
+        throw new Error('FormSubmit did not accept the contact form');
       }
 
       setSubmitStatus('success');
