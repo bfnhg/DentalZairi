@@ -7,6 +7,8 @@ import { FaWhatsapp } from "react-icons/fa";
 
 export function Contact() {
   const { t } = useLanguage();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -14,13 +16,51 @@ export function Contact() {
     message: '',
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const subject = encodeURIComponent(`Nouvelle demande de rendez-vous - ${formData.name}`);
-    const body = encodeURIComponent(
-      `Nom: ${formData.name}\nEmail: ${formData.email}\nTéléphone: ${formData.phone}\n\nMessage:\n${formData.message}`
-    );
-    window.location.href = `mailto:dentalzairi@gmail.com?subject=${subject}&body=${body}`;
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    if (!emailPattern.test(formData.email.trim())) {
+      setSubmitStatus('error');
+      return;
+    }
+
+    setIsSubmitting(true);
+    setSubmitStatus('idle');
+
+    const payload = new URLSearchParams({
+      name: formData.name,
+      email: formData.email.trim(),
+      phone: formData.phone,
+      message: formData.message,
+      _replyto: formData.email.trim(),
+      _subject: `Nouvelle demande de rendez-vous - ${formData.name}`,
+      _template: 'table',
+      _captcha: 'false',
+    });
+
+    try {
+      const response = await fetch('https://formsubmit.co/ajax/dentalzairi@gmail.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Accept: 'application/json',
+        },
+        body: payload,
+      });
+
+      if (!response.ok) {
+        throw new Error(`FormSubmit returned ${response.status}`);
+      }
+
+      setSubmitStatus('success');
+      setFormData({ name: '', email: '', phone: '', message: '' });
+    } catch (error) {
+      console.error('Unable to submit the contact form:', error);
+      setSubmitStatus('error');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -173,6 +213,8 @@ export function Contact() {
                   <input
                     type="email"
                     required
+                    autoComplete="email"
+                    pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     className="w-full px-4 py-3 rounded-xl bg-[#0F0F0F]/50 border border-[#0F4C5C]/30 text-white focus:border-[#0F4C5C] focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]/50 transition-all duration-300"
@@ -207,12 +249,25 @@ export function Contact() {
 
                 <motion.button
                   type="submit"
+                  disabled={isSubmitting}
+                  aria-busy={isSubmitting}
                   className="w-full px-8 py-4 bg-[#0F4C5C] hover:bg-[#0B3C49] text-white font-semibold rounded-xl shadow-[0_0_20px_rgba(15,76,92,0.5)] hover:shadow-[0_0_30px_rgba(15,76,92,0.8)] transition-all duration-300"
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                 >
-                  {t('contact_send')}
+                  {isSubmitting ? 'Envoi...' : t('contact_send')}
                 </motion.button>
+
+                {submitStatus === 'success' && (
+                  <p role="status" className="text-center text-green-400">
+                    Votre demande a été envoyée avec succès.
+                  </p>
+                )}
+                {submitStatus === 'error' && (
+                  <p role="alert" className="text-center text-red-400">
+                    Adresse email invalide ou erreur d&apos;envoi. Veuillez réessayer.
+                  </p>
+                )}
               </div>
             </form>
           </motion.div>
